@@ -1,0 +1,38 @@
+{
+  "oncam.py": {
+    "len": 15,
+    "sample": [
+      "Algi",
+      "Anin",
+      "DaffaTuf"
+    ],
+    "last": "gilar"
+  },
+  "app.py": {
+    "len": 15,
+    "sample": [
+      "Algi",
+      "Anin",
+      "DaffaTuf"
+    ],
+    "last": "gilar"
+  },
+  "image_detection.py": {
+    "len": 15,
+    "sample": [
+      "Algi",
+      "Anin",
+      "DaffaTuf"
+    ],
+    "last": "gilar"
+  },
+  "simple_app.py": {
+    "len": 15,
+    "sample": [
+      "Algi",
+      "Anin",
+      "DaffaTuf"
+    ],
+    "last": "gilar"
+  }
+}

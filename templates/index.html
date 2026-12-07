@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deteksi Objek - Upload Gambar</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 900px;
+        width: 100%;
+        padding: 40px;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        text-align: center;
+        font-size: 2.5em;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 1.1em;
+      }
+
+      .upload-area {
+        border: 3px dashed #667eea;
+        border-radius: 10px;
+        padding: 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #f8f9ff;
+        margin-bottom: 30px;
+      }
+
+      .upload-area:hover {
+        border-color: #764ba2;
+        background: #f0f2ff;
+      }
+
+      .upload-area.dragover {
+        border-color: #764ba2;
+        background: #f0f2ff;
+        transform: scale(1.02);
+      }
+
+      .upload-icon {
+        font-size: 3em;
+        margin-bottom: 20px;
+      }
+
+      .upload-area p {
+        color: #666;
+        font-size: 1.1em;
+        margin-bottom: 10px;
+      }
+
+      .upload-area small {
+        color: #999;
+        display: block;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        transition: transform 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: #ddd;
+        color: #333;
+        margin-left: 10px;
+      }
+
+      .results {
+        display: none;
+        margin-top: 40px;
+      }
+
+      .results.show {
+        display: block;
+        animation: slideIn 0.5s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .image-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .image-wrapper {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .image-wrapper h3 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.1em;
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .detections-info {
+        background: #f8f9ff;
+        border-left: 4px solid #667eea;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 30px;
+      }
+
+      .detection-count {
+        font-size: 1.3em;
+        color: #333;
+        margin-bottom: 20px;
+        font-weight: bold;
+      }
+
+      .detection-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+
+      .detection-item {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      }
+
+      .detection-item .label {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .detection-item .confidence {
+        color: #667eea;
+        font-size: 0.9em;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .loading.show {
+        display: block;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: #fee;
+        color: #c33;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: none;
+        border-left: 4px solid #c33;
+      }
+
+      .error.show {
+        display: block;
+      }
+
+      .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      @media (max-width: 600px) {
+        .image-container {
+          grid-template-columns: 1fr;
+        }
+
+        .container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Deteksi Objek</h1>
+      <p class="subtitle">Upload gambar untuk deteksi objek otomatis</p>
+
+      <div class="error" id="errorMsg"></div>
+
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📸</div>
+        <p>Drag dan drop gambar di sini</p>
+        <small>atau klik untuk memilih</small>
+        <input type="file" id="fileInput" accept="image/*" />
+      </div>
+
+      <div class="button-group">
+        <button
+          class="btn"
+          onclick="document.getElementById('fileInput').click()"
+        >
+          Pilih Gambar
+        </button>
+        <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Memproses gambar...</p>
+      </div>
+
+      <div class="results" id="results">
+        <div class="image-container">
+          <div class="image-wrapper">
+            <h3>📷 Gambar Asli</h3>
+            <img id="originalImage" src="" alt="Original" />
+          </div>
+          <div class="image-wrapper">
+            <h3>✅ Hasil Deteksi</h3>
+            <img id="resultImage" src="" alt="Result" />
+          </div>
+        </div>
+
+        <div class="detections-info">
+          <div class="detection-count" id="detectionCount">
+            Total Deteksi: 0
+          </div>
+          <div class="detection-list" id="detectionList"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      const loading = document.getElementById("loading");
+      const results = document.getElementById("results");
+      const errorMsg = document.getElementById("errorMsg");
+
+      let originalImage = null;
+
+      // Drag and drop
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("dragover");
+
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleFile(files[0]);
+        }
+      });
+
+      // Click to upload
+      uploadArea.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length > 0) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      function handleFile(file) {
+        // Validasi
+        if (!file.type.startsWith("image/")) {
+          showError("File harus berupa gambar");
+          return;
+        }
+
+        // Simpan gambar asli
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          originalImage = e.target.result;
+          uploadImage(file);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function uploadImage(file) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        loading.classList.add("show");
+        results.classList.remove("show");
+        hideError();
+
+        fetch("/upload", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            loading.classList.remove("show");
+
+            if (data.success) {
+              displayResults(data);
+            } else {
+              showError(data.error || "Gagal memproses gambar");
+            }
+          })
+          .catch((error) => {
+            loading.classList.remove("show");
+            showError("Terjadi kesalahan: " + error.message);
+          });
+      }
+
+      function displayResults(data) {
+        document.getElementById("originalImage").src = originalImage;
+        document.getElementById("resultImage").src = data.image;
+        document.getElementById("detectionCount").textContent =
+          `Total Deteksi: ${data.count}`;
+
+        const detectionList = document.getElementById("detectionList");
+        detectionList.innerHTML = "";
+
+        if (data.count > 0) {
+          data.detections.forEach((det, idx) => {
+            const div = document.createElement("div");
+            div.className = "detection-item";
+            div.innerHTML = `
+                        <div class="label">${det.label}</div>
+                        <div class="confidence">Confidence: ${(det.confidence * 100).toFixed(1)}%</div>
+                    `;
+            detectionList.appendChild(div);
+          });
+        } else {
+          detectionList.innerHTML =
+            '<p style="color: #999; grid-column: 1/-1;">Tidak ada objek terdeteksi</p>';
+        }
+
+        results.classList.add("show");
+      }
+
+      function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.add("show");
+      }
+
+      function hideError() {
+        errorMsg.classList.remove("show");
+      }
+
+      function resetForm() {
+        fileInput.value = "";
+        results.classList.remove("show");
+        hideError();
+      }
+    </script>
+  </body>
+</html>

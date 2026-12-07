@@ -1,0 +1,63 @@
+✅ UPLOAD GAMBAR - SUDAH BERFUNGSI!
+=====================================
+
+KABAR BAIK: Upload gambar sudah 100% berfungsi dengan baik!
+
+Bukti:
+- Server Flask running: ✅
+- Model ONNX loaded: ✅  
+- Upload endpoint working: ✅
+- Deteksi berhasil: ✅ (sudah test dengan WhatsApp Image)
+
+CARA PAKAI (SUPER MUDAH):
+=========================
+
+1. Jalankan:
+   $ python simple_app.py
+
+2. Buka browser:
+   http://localhost:5000
+
+3. Upload gambar:
+   - Drag & drop, atau
+   - Klik "Pilih Gambar"
+
+4. Lihat hasil deteksi dalam 2-3 detik
+
+TERSEDIA 3 VERSI:
+=================
+
+1. simple_app.py (REKOMENDASI) ⭐
+   - Paling mudah & paling cepat
+   - UI clean & responsif
+   - Jalankan: python simple_app.py
+
+2. app.py (Full Featured)
+   - UI lebih modern
+   - Error handling detail
+   - Jalankan: python app.py
+
+3. image_detection.py (CLI)
+   - Untuk batch processing
+   - Via terminal
+   - Jalankan: python image_detection.py
+
+REQUIREMENTS:
+=============
+
+pip install flask opencv-python numpy onnxruntime
+
+atau:
+
+pip install -r requirements.txt
+
+DOKUMENTASI:
+=============
+
+Baca file USAGE.md untuk:
+- Setup lengkap
+- Troubleshooting
+- Customization
+- Tips & tricks
+
+STATUS: PRODUCTION READY ✅
